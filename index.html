@@ -14,6 +14,9 @@ input,button{font:inherit;color:inherit;background:transparent;border:1px solid 
 .test .a{visibility:hidden}.test .ok .a{visibility:visible}nav{display:flex;justify-content:space-between;gap:.5rem;margin:1rem 0;flex-wrap:wrap}
 @media(max-width:26rem){section{grid-template-columns:5rem 1fr}svg{width:5rem;height:5rem}}
 .stage{padding:1.8rem 0 .9rem}.stage h2{font-size:1.2rem;margin:0}.stage p{color:var(--mute);font-size:.94rem}
+.order{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.6rem,1fr));gap:.35rem;margin:.5rem 0 .85rem;padding:0}
+.order li{list-style:none;text-align:center;border:1px solid var(--line);border-radius:5px;color:var(--mute);font-size:.8rem}
+.order svg{display:block;width:100%;height:auto}
 .padhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:.4rem}
 .padhead button{min-height:44px;min-width:4.6rem;cursor:pointer}
 .pads{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(4px,1vw,10px)}
@@ -34,8 +37,17 @@ try{
 }catch{}
 const complete=g=>g.chars.every(c=>learned.has(c.c));
 
-function practice(ch){
+function strokeOrder({c,s}){
+  const steps=s.map((_,i)=>`<li>${i+1}<svg viewBox="0 0 1024 1024" aria-hidden="true">
+    <g transform="scale(1,-1) translate(0,-900)">${s.slice(0,i+1).map((d,j)=>`<path d="${d}"${j===i?' class="h"':''}/>`).join('')}</g>
+  </svg></li>`);
+  return `<small>Stroke order · ${s.length} stroke${s.length===1?'':'s'}</small>
+    <ol class="order" aria-label="Stroke order for ${c}">${steps.join('')}</ol>`;
+}
+function practice(character){
+  const ch=character.c;
   return `<div class="w practice" role="group" aria-label="Practise ${ch}">
+    ${strokeOrder(character)}
     <div class="padhead"><span>Practise ${z(ch)}</span><button type="button" aria-label="Clear five boxes for ${ch}">Clear</button></div>
     <div class="pads">${Array.from({length:5},(_,i)=>`<canvas width="384" height="384" aria-label="${ch} practice box ${i+1}"></canvas>`).join('')}</div>
   </div>`;
@@ -93,7 +105,7 @@ function lesson(i){const g=L[i];
 m.innerHTML=`<nav><a href="#">All lessons</a><button id="t">Test myself</button></nav><h1>Lesson ${i+1}: ${g.k?z(g.k)+' '+esc(g.n):'mixed characters'}</h1><p class="mute">Type pinyin without tones in test mode. Write in the five squares below each character. Ink clears when you leave the lesson.</p>`+
 g.chars.map((c,j)=>`<section><svg viewBox="0 0 1024 1024" role="img" aria-label="${c.c}"><g transform="scale(1,-1) translate(0,-900)">${c.s.map((d,k)=>`<path d="${d}"${c.h.includes(k)?' class="h"':''}/>`).join('')}</g></svg>
 <div><div class="a"><p class="py">${esc(c.p)}</p><p>${esc(c.m)}</p></div><input data-j="${j}" placeholder="type pinyin" aria-label="Pinyin for ${c.c}" autocapitalize="off" autocomplete="off"></div>
-<div class="w a">${c.parts.length?'<p><small>Built from '+c.parts.map(p=>`${z(p[0])} ${esc(p[1])}${p[2]?` (${p[2]})`:''}`).join(' + ')+'</small></p>':''}${c.hint?`<p><small>Picture it: ${esc(c.hint)}</small></p>`:''}${c.w.map(w=>`<p>${z(w[0])} <i>${esc(w[1])}</i>: ${esc(w[2])}</p>`).join('')}</div>${practice(c.c)}</section>`).join('')+
+<div class="w a">${c.parts.length?'<p><small>Built from '+c.parts.map(p=>`${z(p[0])} ${esc(p[1])}${p[2]?` (${p[2]})`:''}`).join(' + ')+'</small></p>':''}${c.hint?`<p><small>Picture it: ${esc(c.hint)}</small></p>`:''}${c.w.map(w=>`<p>${z(w[0])} <i>${esc(w[1])}</i>: ${esc(w[2])}</p>`).join('')}</div>${practice(c)}</section>`).join('')+
 `<nav>${i?`<a href="#${i}">Previous</a>`:'<span></span>'}<button id="d">Mark lesson done</button>${i<L.length-1?`<a href="#${i+2}">Next</a>`:'<span></span>'}</nav>`;
 setupPads();
 t.onclick=()=>{t.textContent=m.classList.toggle('test')?'Show answers':'Test myself'};
